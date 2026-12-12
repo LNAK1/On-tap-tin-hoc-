@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập Tin học 7 - Trắc nghiệm</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#182338;--muted:#667085;--brand:#4169e1;--good:#16834a;--bad:#c0392b;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#3156c9,#6b8cff);color:white;padding:28px 18px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(23px,4vw,34px)}header p{margin:0;opacity:.92}
+.wrap{max-width:900px;margin:22px auto;padding:0 14px 40px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pill{background:#e8edff;color:#294bb4;border-radius:30px;padding:7px 12px;font-weight:650;font-size:14px}
+button,select{font:inherit;border:0;border-radius:10px;padding:10px 15px;cursor:pointer}
+button.primary{background:var(--brand);color:white;font-weight:650}button.secondary{background:#e8edf5;color:#26334a}button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #23365a0a}
+.progress{height:9px;background:#e6ebf3;border-radius:20px;overflow:hidden;margin:10px 0 18px}.bar{height:100%;background:var(--brand);width:0;transition:width .2s}
+.qtop{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}.question{font-weight:700;font-size:18px;margin:10px 0 15px}
+.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin:9px 0;cursor:pointer;transition:.15s}
+.option:hover{border-color:#9aafff;background:#f8f9ff}.option input{margin-top:5px;accent-color:var(--brand)}.option.selected{border-color:var(--brand);background:#f0f3ff}
+.option.correct{border-color:var(--good);background:#edfaf2}.option.wrong{border-color:var(--bad);background:#fff1ef}
+.feedback{margin-top:12px;font-weight:650}.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.hidden{display:none!important}
+.result{text-align:center}.score{font-size:42px;font-weight:800;color:var(--brand)}.small{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:7px;margin-top:12px}.grid button{padding:8px 4px;background:#edf1f7;color:#344054}.grid button.done{background:#dce6ff;color:#2548b5}.grid button.current{outline:2px solid var(--brand)}
+select{background:white;border:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+@media(max-width:520px){.card{padding:15px}.question{font-size:17px}.toolbar{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><h1>Ôn tập Tin học 7</h1><p>Trắc nghiệm nhiều lựa chọn • Đúng / Sai • Chấm điểm tự động</p></header>
+<main class="wrap">
+  <div class="toolbar">
+    <span class="pill" id="modeLabel">Phần I · Trắc nghiệm nhiều lựa chọn</span>
+    <select id="mode"><option value="mc">Phần I – 32 câu chọn đáp án</option><option value="tf">Phần II – 6 câu Đúng / Sai</option></select>
+    <button class="secondary" id="restart">Làm lại phần này</button>
+  </div>
+  <div class="card">
+    <div class="qtop"><span id="counter">Câu 1 / 32</span><span id="answered">Đã trả lời: 0</span></div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div id="quiz"></div>
+    <div class="nav"><button class="secondary" id="prev">← Câu trước</button><button class="primary" id="next">Câu tiếp →</button></div>
+  </div>
+  <div class="card">
+    <strong>Đi nhanh đến câu</strong><div class="grid" id="questionGrid"></div>
+    <p class="small">Chọn đáp án ở từng câu. Bạn có thể quay lại sửa trước khi nộp bài.</p>
+    <button class="primary" id="submit">Nộp bài và xem kết quả</button>
+  </div>
+  <div class="card result hidden" id="result">
+    <h2>Kết quả ôn tập</h2><div class="score" id="score"></div><p id="resultText"></p>
+    <button class="primary" id="review">Xem lại đáp án</button>
+  </div>
+</main>
+<footer>Nội dung được xây dựng từ tài liệu ôn tập bạn đã tải lên.</footer>
+<script>
+const mc = [
+["Thiết bị nào sau đây có chức năng đưa dữ liệu hình ảnh từ máy tính ra cho người dùng quan sát?",["Chuột quang không dây","Micro thu âm cài áo","Bàn phím cơ có đèn nền","Màn hình máy tính"],3],
+["Khi máy tính đang hoạt động bình thường nhưng màn hình tối đen, bước kiểm tra đầu tiên và an toàn nhất là gì?",["Kiểm tra dây nguồn và cáp tín hiệu (HDMI/VGA) nối với màn hình","Tháo vỏ thùng máy để lau bụi toàn bộ bảng mạch chủ và quạt tản nhiệt","Cài đặt lại toàn bộ hệ điều hành Windows bằng ổ đĩa khởi động ngoài","Ngắt đột ngột cả đầu điện trong phòng rồi khởi động lại nhiều lần"],0],
+["Cổng kết nối HDMI trên máy tính thường dùng để kết nối với thiết bị nào sau đây?",["Màn hình hoặc máy chiếu","Tai nghe dùng giắc tròn 3.5mm","Chuột quang máy tính có dây","Bàn phím tiêu chuẩn rời"],0],
+["Để số hóa một bức ảnh trên giấy của gia đình thành tệp dữ liệu lưu trong máy tính, em sử dụng thiết bị vào nào?",["Máy quét","Loa thông minh để bàn","Máy chiếu kỹ thuật số","Máy in phun màu đa năng"],0],
+["Trong hệ thống điểm danh bằng khuôn mặt tại trường học, thiết bị vào quan trọng nhất để thu thập dữ liệu là gì?",["Bàn rê cảm ứng rời","Máy in mã vạch nhiệt","Loa phát thông báo","Camera"],3],
+["Khi di chuyển (Cut) một tệp từ thư mục A sang thư mục B, tệp ở thư mục A sẽ như thế nào?",["Không còn tồn tại ở thư mục A","Tự động đổi tên thêm chữ Copy vào phía sau tên tệp gốc","Vẫn giữ nguyên một bản sao đầy đủ nội dung ở thư mục A","Được chuyển vào Thùng rác (Recycle Bin) để lưu tạm thời"],0],
+["Một kiến trúc sư muốn vẽ phác thảo trực tiếp bản vẽ nhà ở bằng bút cảm ứng chuyên dụng lên máy tính, thiết bị nào mang lại độ chính xác cao nhất?",["Chuột quang có dây kết nối qua cổng USB thông thường","Máy in phun màu khổ lớn dùng cho bản vẽ kĩ thuật","Bảng vẽ điện tử kèm bút cảm ứng","Bàn phím cơ chuyên dụng có đèn nền nhiều màu sắc"],2],
+["Thư mục nào là thư mục cao nhất nằm trực tiếp trên ổ đĩa máy tính?",["Thư mục ẩn","Thư mục tạm","Thư mục gốc","Thư mục con"],2],
+["Tổ hợp phím nào sau đây dùng để tạo một thư mục mới trong Windows Explorer?",["Alt + F4","Ctrl + Shift + N","Ctrl + N","Ctrl + Alt + Delete"],1],
+["Khi sao lưu dữ liệu quan trọng, giải pháp nào sau đây an toàn và hiệu quả nhất?",["Sao chép tệp sang một thư mục khác nằm ngay trên cùng phân vùng ổ đĩa đó","Nén tệp thành định dạng .zip và đặt ngay trên màn hình nền Desktop của máy","Đổi tên phần mở rộng của tệp sang .bak rồi giữ nguyên trong thư mục cũ","Lưu bản sao sang ổ đĩa ngoài, USB hoặc dịch vụ đám mây"],3],
+["Một học sinh muốn tìm kiếm nhanh tất cả các tệp trình chiếu PowerPoint trên máy tính, từ khóa tìm kiếm phù hợp nhất trong ô Search là gì?",["*.xlsx","*.mp3","*.docx","*.pptx"],3],
+["Tại sao trong cùng một thư mục không được phép đặt hai tệp có tên và phần mở rộng giống hệt nhau?",["Phần mềm soạn thảo sẽ tự động gộp nội dung hai tệp làm mất dữ liệu gốc","Thư mục đó sẽ tự động bị khóa quyền truy cập của người dùng","Hệ điều hành không thể phân biệt định danh hai tệp đó","Ổ đĩa cứng sẽ lập tức bị đầy dung lượng và không lưu thêm được nữa"],2],
+["Một học sinh muốn tìm kiếm nhanh tất cả các tệp soạn thảo văn bản Word trên máy tính, từ khóa tìm kiếm phù hợp nhất trong ô Search là gì?",["*.mp3","*.docx","*.xlsx","*.pptx"],1],
+["Khi gặp tình huống bị đe dọa hoặc quấy rối trên mạng xã hội, người đầu tiên học sinh nên tìm nhờ giúp đỡ là ai?",["Các nhóm trò chuyện công khai của những người không quen biết","Một tài khoản lạ vừa gửi lời mời kết bạn trên mạng","Không nói với ai mà tự nhắn tin để đe dọa ngược lại đối phương","Cha mẹ, thầy cô giáo hoặc người lớn đáng tin cậy"],3],
+["Phím tắt nào sau đây dùng để đổi tên nhanh một tệp hoặc thư mục đang được chọn?",["F1","F12","F2","F5"],2],
+["Biểu hiện nào sau đây là dấu hiệu cảnh báo nguy cơ nghiện Internet ở học sinh?",["Thường xuyên thức khuya lướt mạng, bỏ bê học tập và cáu gắt khi mất kết nối","Dành thời gian cuối tuần tham gia thể thao và sinh hoạt cùng gia đình","Chủ động tắt điện thoại trước giờ đi ngủ để giữ gìn sức khỏe mắt","Sử dụng Internet khoảng 30 phút mỗi ngày để tra cứu tài liệu học tập"],0],
+["Trong giao tiếp qua tin nhắn trực tuyến, việc viết in hoa toàn bộ nội dung câu nói thường mang hàm ý gì?",["Thể hiện sự tôn trọng đặc biệt đối với người nhận tin nhắn","Giúp tin nhắn được truyền đi với tốc độ nhanh hơn bình thường","Là quy định bắt buộc khi trao đổi trong các nhóm học tập","Thể hiện thái độ la hét, gây gắt hoặc thiếu lịch sự"],3],
+["Trước khi đăng bức ảnh chụp chung với bạn bè lên trang cá nhân, vì sao em nên hỏi ý kiến của các bạn trong ảnh?",["Để mạng xã hội cho phép tải ảnh lên với độ phân giải sắc nét hơn","Để các bạn bắt buộc phải bấm thích và chia sẻ bức ảnh đó","Vì mạng xã hội sẽ tự động xóa bức ảnh nếu có từ hai người trở lên","Để tôn trọng quyền riêng tư và hình ảnh cá nhân của bạn bè"],3],
+["Hành vi nào sau đây thể hiện văn hóa ứng xử đúng mực khi giao tiếp trên không gian mạng?",["Gửi liên tục nhiều tin nhắn quảng cáo không liên quan vào nhóm học tập chung","Chỉnh sửa, cắt ghép ảnh người khác rồi đăng lên mạng xã hội để trêu chọc","Sử dụng ngôn từ gay gắt, công kích cá nhân khi có ý kiến trái chiều trong nhóm","Tôn trọng ý kiến người khác và dùng từ ngữ lịch sự"],3],
+["Vì sao việc lan truyền các tin đồn chưa được kiểm chứng trên mạng xã hội lại gây hậu quả nghiêm trọng?",["Làm máy tính tự động ngắt kết nối Internet trong nhiều ngày liền","Khiến các ứng dụng văn phòng trên máy tính không thể mở được","Làm giảm dung lượng pin điện thoại của tất cả người đọc tin","Gây hoang mang dư luận, làm tổn hại danh dự người khác"],3],
+["Vùng giao nhau giữa một cột và một hàng trên trang tính được gọi là gì?",["Thanh công thức","Khối ô","Bảng dữ liệu","Ô tính"],3],
+["Tên của các cột trong phần mềm bảng tính được đánh dấu bằng kí hiệu nào?",["Các chữ số La Mã I, II, III, ...","Các chữ số tự nhiên 1, 2, 3, ...","Các kí tự đặc biệt @, #, $,...","Các chữ cái A, B, C, ..."],3],
+["Kí hiệu phép chia trong công thức toán học trên phần mềm bảng tính Excel là gì?",["/","%","\\",":"],0],
+["Địa chỉ ô tính nào sau đây là hợp lệ trong phần mềm bảng tính?",["12SB","12B","B-12","B12"],3],
+["Vì sao khi quản lí và thống kê số liệu dự án “Trường học xanh”, ta nên dùng phần mềm bảng tính thay vì phần mềm soạn thảo?",["Vì phần mềm bảng tính hỗ trợ tính toán tự động và quản lí số liệu hiệu quả","Vì phần mềm bảng tính tự động kết nối Internet mà không cần mạng","Vì phần mềm soạn thảo không thể lưu trữ được bảng dữ liệu có trên 5 dòng","Vì phần mềm soạn thảo hoàn toàn không cho phép chèn bảng hoặc chữ số"],0],
+["Kí hiệu phép nhân trong công thức toán học trên phần mềm bảng tính Excel là gì?",["*","%"," :", "\\"],0],
+["Chức năng nổi bật nào sau đây thuộc về phần mềm bảng tính điện tử?",["Thiết kế hiệu ứng chuyển cảnh giữa các trang chiếu thuyết trình","Lưu trữ, xử lí và tính toán tự động dữ liệu dạng bảng","Vẽ và chỉnh sửa ảnh nghệ thuật nhiều lớp như phần mềm đồ họa","Ghi âm và cắt ghép các đoạn nhạc đa kênh chuyên nghiệp"],1],
+["Biểu thức toán học (12 + 8) / 4 khi viết thành công thức đúng trong Excel sẽ có dạng nào sau đây?",["(12+8)/4","=(12+8)/4","=(12+8):4","=12+8/4"],1],
+["Trong phần mềm bảng tính, kí hiệu dấu mũ ^ dùng để thực hiện phép toán nào?",["Phép tính phần trăm","Phép nhân số","Phép chia lấy dư","Phép tính lũy thừa"],3],
+["Nếu người dùng gõ 15+25 vào ô A1 mà quên gõ dấu bằng = ở đầu rồi nhấn Enter, ô A1 sẽ hiển thị gì?",["#VALUE!","#NAME?","15+25","15+25"],3],
+["Kí hiệu phép cộng và phép trừ trong phần mềm bảng tính lần lượt là?",["Dấu # và dấu -","Dấu & và dấu -","Dấu + và dấu -","Dấu * và dấu /"],2],
+["Tại ô C1 có công thức =A1+B1. Khi giá trị tại ô A1 thay đổi từ 5 thành 10 thì kết quả tại ô C1 sẽ như thế nào?",["Giữ nguyên kết quả cũ cho đến khi gõ lại công thức","Hiển thị mã lỗi #VALUE! vì dữ liệu nguồn bị thay đổi","Tự động cập nhật kết quả mới","Tự động xóa công thức và chuyển thành giá trị cố định"],2]
+];
+const tf = [
+["Các nhận định sau là đúng hay sai?",[
+["Webcam và micro tích hợp trên máy tính xách tay đều thuộc nhóm thiết bị vào.",true],
+["Nếu trong cuộc họp trực tuyến giáo viên nghe rõ tiếng An nói nhưng An không nghe thấy giáo viên, lỗi chắc chắn nằm ở micro của An.",false],
+["Đường dẫn cho biết vị trí chính xác của một tệp hoặc thư mục trong cây thư mục.",true],
+["Chỉ cần sao chép thư mục bài tập sang một thư mục khác trên cùng một ổ đĩa là đã bảo vệ an toàn dữ liệu ngay cả khi ổ cứng bị hỏng vật lí.",false]
+]],
+["Các nhận định sau là đúng hay sai?",[
+["Bàn phím và chuột không dây không thuộc nhóm thiết bị vào của máy tính.",false],
+["Loa máy tính có nhiệm vụ chuyển tín hiệu từ máy tính thành âm thanh phát ra bên ngoài.",true],
+["Khi bật máy thấy đèn nguồn thùng máy vẫn sáng nhưng màn hình tối đen, cần kiểm tra dây nguồn và cáp tín hiệu màn hình trước khi nghĩ đến lỗi hệ điều hành.",true],
+["Chuột không dây kết nối bằng đầu thu USB vẫn hoạt động bình thường ngay cả khi chưa lắp pin hoặc đã rút đầu thu USB ra khỏi máy tính.",false]
+]],
+["Các nhận định sau là đúng hay sai?",[
+["Bắt nạt qua mạng là hành vi dùng công nghệ số để đe dọa, xúc phạm người khác.",true],
+["Trên mạng xã hội có thể dùng tên giả nên không cần tuân thủ chuẩn mực đạo đức.",false],
+["Việc tôn trọng quyền riêng tư đòi hỏi ta phải xin phép bạn bè trước khi đăng ảnh cá nhân của họ lên mạng.",true],
+["Nếu chụp ảnh một người bạn rồi ghép ảnh chế giễu và đăng lên nhóm lớp cho vui, dù không kiếm tiền nhưng vẫn là hành vi vi phạm quyền riêng tư và bắt nạt qua mạng.",true]
+]],
+["Các nhận định sau là đúng hay sai?",[
+["Dành quá nhiều thời gian trực tuyến dẫn đến suy giảm thị lực, thiếu ngủ và bỏ bê học tập là biểu hiện của nghiện Internet.",true],
+["Thức khuya chơi trò chơi trực tuyến hằng đêm không ảnh hưởng đến sức khỏe thể chất và kết quả học tập.",false],
+["Đặt giới hạn thời gian dùng thiết bị số và tham gia hoạt động thể thao giúp học sinh phòng tránh nghiện Internet hiệu quả.",true],
+["Khi phát hiện mạng xã hội đăng tải nội dung bạo lực, người dùng nên bấm nút báo cáo (Report) để nhà phát triển ngăn chặn kịp thời.",true]
+]],
+["Các nhận định sau là đúng hay sai?",[
+["Phần mềm bảng tính cho phép nhập dữ liệu dạng văn bản, số và ngày tháng.",true],
+["Nếu nhập dữ liệu “25 kg” vào ô tính, phần mềm bảng tính sẽ tự động căn lề phải.",false],
+["Có thể sử dụng dấu ngoặc đơn ( ) để thay đổi thứ tự ưu tiên tính toán trong công thức.",true],
+["Bắt đầu một công thức tính toán trong bảng tính bắt buộc phải có dấu bằng =.",true]
+]],
+["Các nhận định sau là đúng hay sai?",[
+["Thẻ Home của phần mềm bảng tính có nhóm lệnh Font để chỉnh phông chữ, cỡ chữ, màu nền và nhóm Alignment để căn lề.",true],
+["Dấu mũ ^ trong công thức bảng tính dùng để thực hiện phép tính nhân.",false],
+["Khi quản lí số liệu khảo sát có nhiều phép tính, dùng Word thuận tiện hơn Excel vì Excel có khả năng tính toán tự động.",false],
+["Định dạng in đậm, tô màu nền và căn giữa dòng tiêu đề giúp bảng khảo sát rõ ràng, dễ theo dõi hơn.",true]
+]]
+];
+let mode='mc', index=0, answers={}, submitted=false;
+const $=id=>document.getElementById(id);
+function data(){return mode==='mc'?mc:tf}
+function key(){return mode+'-'+index}
+function count(){return data().length}
+function render(){
+ const arr=data(), item=arr[index]; $('modeLabel').textContent=mode==='mc'?'Phần I · Trắc nghiệm nhiều lựa chọn':'Phần II · Trắc nghiệm Đúng / Sai';
+ $('counter').textContent=`Câu ${index+1} / ${arr.length}`;
+ $('answered').textContent=`Đã trả lời: ${Object.keys(answers).filter(k=>k.startsWith(mode+'-')).length}`;
+ $('bar').style.width=((index+1)/arr.length*100)+'%';
+ $('prev').disabled=index===0; $('next').disabled=index===arr.length-1;
+ let out=`<div class="question">${item[0]}</div>`;
+ if(mode==='mc'){
+   item[1].forEach((v,i)=>{let chosen=answers[key()]===i;let cls=chosen?'selected':'';if(submitted){if(i===item[2])cls+=' correct';else if(chosen)cls+=' wrong'}
+    out+=`<label class="option ${cls}"><input type="radio" name="answer" value="${i}" ${chosen?'checked':''} ${submitted?'disabled':''}><span><b>${'ABCD'[i]}.</b> ${v}</span></label>`;
+   });
+   if(submitted)out+=`<div class="feedback ${answers[key()]===item[2]?'good':'bad'}">${answers[key()]===item[2]?'Chính xác!':'Đáp án đúng: '+ 'ABCD'[item[2]]+'. '+item[1][item[2]]}</div>`;
+ }else{
+   item[1].forEach((v,i)=>{let chosen=answers[key()]?.[i];let cls=chosen===undefined?'':(chosen===v[1]?'correct':'wrong');
+    out+=`<div style="margin:14px 0"><div>${'abcd'[i]}) ${v[0]}</div><div style="display:flex;gap:10px;margin-top:7px"><label class="option ${chosen===true?'selected':''} ${submitted&&v[1]?'correct':''}"><input type="radio" name="tf${i}" value="true" ${chosen===true?'checked':''} ${submitted?'disabled':''}> Đúng</label><label class="option ${chosen===false?'selected':''} ${submitted&&!v[1]?'correct':''}"><input type="radio" name="tf${i}" value="false" ${chosen===false?'checked':''} ${submitted?'disabled':''}> Sai</label></div>${submitted?`<div class="small">Đáp án: <b>${v[1]?'Đúng':'Sai'}</b></div>`:''}</div>`;
+   });
+ }
+ $('quiz').innerHTML=out;
+ $('quiz').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{
+   if(mode==='mc')answers[key()]=Number(e.target.value);
+   else {let a=answers[key()]||{};a[Number(e.target.name.replace('tf',''))]=e.target.value==='true';answers[key()]=a;}
+   renderGrid();render();
+ }));
+ renderGrid();
+}
+function renderGrid(){ $('questionGrid').innerHTML=data().map((_,i)=>`<button class="${answers[mode+'-'+i]!==undefined?'done':''} ${i===index?'current':''}" data-i="${i}">${i+1}</button>`).join('');
+ $('questionGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.i);render()});}
+function switchMode(){mode=$('mode').value;index=0;submitted=false;$('result').classList.add('hidden');render()}
+function grade(){
+ const arr=data();let got=0,total=mode==='mc'?arr.length:arr.reduce((s,q)=>s+q[1].length,0);
+ arr.forEach((q,i)=>{let a=answers[mode+'-'+i];if(mode==='mc'){if(a===q[2])got++}else q[1].forEach((v,j)=>{if(a&&a[j]===v[1])got++})});
+ submitted=true;render();$('result').classList.remove('hidden');$('score').textContent=`${got} / ${total}`;
+ $('resultText').textContent=`Bạn đạt ${Math.round(got/total*100)}%. ${got===total?'Xuất sắc!':got/total>=.7?'Làm tốt lắm, hãy xem lại các câu sai nhé.':'Hãy ôn lại kiến thức rồi thử lại nhé.'}`;
+ $('result').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('mode').onchange=switchMode;$('prev').onclick=()=>{index--;render()};$('next').onclick=()=>{index++;render()};
+$('restart').onclick=()=>{if(confirm('Xóa câu trả lời và làm lại phần này?')){Object.keys(answers).filter(k=>k.startsWith(mode+'-')).forEach(k=>delete answers[k]);index=0;submitted=false;$('result').classList.add('hidden');render()}};
+$('submit').onclick=()=>{if(!submitted&&confirm('Bạn chắc chắn muốn nộp bài?'))grade()};
+$('review').onclick=()=>{$('result').classList.add('hidden');index=0;render()};
+render();
+</script>
+</body></html>
